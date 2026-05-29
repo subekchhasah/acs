@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureRegister</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="background-anim"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    
+    <div class="card glass-panel" id="main-panel">
+        <div class="flow-container active-flow" id="register-flow">
+            <div class="progress-container">
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progress-fill"></div>
+                </div>
+                <div class="progress-nodes">
+                    <div class="node active" id="node-1">1<span class="node-label">Account</span></div>
+                    <div class="node" id="node-2">2<span class="node-label">Captcha</span></div>
+                    <div class="node" id="node-3">3<span class="node-label">Verify</span></div>
+                    <div class="node" id="node-4">4<span class="node-label">Done</span></div>
+                </div>
+            </div>
+
+        <div class="form-panels">
+            <!-- Step 1: Account Creation -->
+            <div class="panel active" id="step-1">
+                <h2>Create Account</h2>
+                <div class="input-group">
+                    <input type="text" id="username" required>
+                    <label>Username</label>
+                    <div class="error-msg" id="username-error"></div>
+                </div>
+
+                <div class="input-group">
+                    <input type="email" id="email" required>
+                    <label>Email Address</label>
+                    <div class="error-msg" id="email-error"></div>
+                </div>
+                
+                <div class="input-group">
+                    <input type="password" id="password" required>
+                    <label>Password</label>
+                    <i class="fa-solid fa-eye toggle-pwd" onclick="togglePassword('password')"></i>
+                </div>
+                
+                <div class="input-group">
+                    <input type="password" id="confirm-password" required>
+                    <label>Confirm Password</label>
+                    <i class="fa-solid fa-eye toggle-pwd" onclick="togglePassword('confirm-password')"></i>
+                    <span class="match-indicator" id="match-indicator"></span>
+                </div>
+                
+                <div class="strength-section">
+                    <div class="strength-bar-container">
+                        <div class="strength-segment" id="seg-1"></div>
+                        <div class="strength-segment" id="seg-2"></div>
+                        <div class="strength-segment" id="seg-3"></div>
+                        <div class="strength-segment" id="seg-4"></div>
+                        <div class="strength-segment" id="seg-5"></div>
+                    </div>
+                    <div class="strength-label" id="strength-label">Very Weak</div>
+                </div>
+
+                <div class="rules-checklist">
+                    <div class="rule" id="rule-length"><i class="fa-solid fa-xmark"></i> Minimum 8 characters</div>
+                    <div class="rule" id="rule-upper"><i class="fa-solid fa-xmark"></i> At least one uppercase letter</div>
+                    <div class="rule" id="rule-lower"><i class="fa-solid fa-xmark"></i> At least one lowercase letter</div>
+                    <div class="rule" id="rule-num"><i class="fa-solid fa-xmark"></i> At least one number</div>
+                    <div class="rule" id="rule-special"><i class="fa-solid fa-xmark"></i> At least one special character</div>
+                    <div class="rule" id="rule-common"><i class="fa-solid fa-xmark"></i> Not a commonly used password</div>
+                </div>
+
+                <button class="btn btn-primary" id="btn-next-1" disabled>Next</button>
+            </div>
+
+            <!-- Step 2: Animal CAPTCHA -->
+            <div class="panel" id="step-2">
+                <h2>Prove you're human 🐾</h2>
+                <p class="subtitle" id="captcha-subtitle">Select all images containing</p>
+                <div class="captcha-grid" id="captcha-grid">
+                    <!-- Grid injected via JS -->
+                </div>
+                <div class="error-msg text-center" id="captcha-error"></div>
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="loadCaptcha()">Try a different one</button>
+                    <button class="btn btn-primary" id="btn-next-2">Verify</button>
+                </div>
+            </div>
+
+            <!-- Step 3: 2FA -->
+            <div class="panel" id="step-3">
+                <h2>Two-Factor Authentication 🔐</h2>
+                
+                <div class="email-preview">
+                    <div class="email-header">
+                        <i class="fa-solid fa-envelope"></i>
+                        <div>
+                            <div><strong>From:</strong> security@secureregister.com</div>
+                            <div><strong>To:</strong> <span id="mock-email-to">user</span></div>
+                            <div><strong>Subject:</strong> Your verification code</div>
+                        </div>
+                    </div>
+                    <div class="email-body">
+                        Your OTP is: <span id="mock-otp-display">------</span>. Expires in 5 minutes.
+                    </div>
+                </div>
+
+                <div class="otp-container" id="otp-inputs">
+                    <input type="text" maxlength="1" class="otp-box">
+                    <input type="text" maxlength="1" class="otp-box">
+                    <input type="text" maxlength="1" class="otp-box">
+                    <input type="text" maxlength="1" class="otp-box">
+                    <input type="text" maxlength="1" class="otp-box">
+                    <input type="text" maxlength="1" class="otp-box">
+                </div>
+                <div class="error-msg text-center" id="otp-error"></div>
+
+                <div class="timer-section">
+                    <div class="timer-circle">
+                        <svg width="60" height="60" viewBox="0 0 60 60">
+                            <circle class="timer-bg" cx="30" cy="30" r="28" />
+                            <circle class="timer-progress" cx="30" cy="30" r="28" id="timer-path" />
+                        </svg>
+                        <div class="timer-text" id="timer-text">60</div>
+                    </div>
+                    <button class="btn btn-secondary" id="btn-resend" disabled>Resend Code</button>
+                </div>
+
+                <button class="btn btn-primary" id="btn-next-3">Submit</button>
+            </div>
+
+            <!-- Step 4: Success -->
+            <div class="panel" id="step-4">
+                <div class="success-icon">
+                    <svg viewBox="0 0 52 52">
+                        <circle class="success-circle" cx="26" cy="26" r="25" fill="none"/>
+                        <path class="success-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                    </svg>
+                </div>
+                <h2>Account Created! 🎉</h2>
+                
+                <div class="summary-card">
+                    <div class="summary-item">
+                        <span>Username:</span> <span id="sum-username"></span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Email:</span> <span id="sum-email"></span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Password strength:</span> <span id="sum-strength"></span>
+                    </div>
+                    <div class="summary-item">
+                        <span>2FA:</span> <span>Enabled ✅</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Created:</span> <span id="sum-date"></span>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" onclick="toggleFlow('login')">Go to Login</button>
+            </div>
+        </div>
+        <span class="toggle-link" id="reg-toggle" onclick="toggleFlow('login')">Already have an account? Login here</span>
+        </div>
+
+        <!-- Login Flow -->
+        <div class="flow-container" id="login-flow">
+            <h2>Welcome Back 👋</h2>
+            <div class="input-group">
+                <input type="text" id="login-identifier" required placeholder=" ">
+                <label>Username or Email</label>
+            </div>
+            <div class="input-group">
+                <input type="password" id="login-password" required placeholder=" ">
+                <label>Password</label>
+                <i class="fa-solid fa-eye toggle-pwd" onclick="togglePassword('login-password')"></i>
+            </div>
+            <div class="error-msg text-center" id="login-error" style="margin-bottom: 10px; height: 15px;"></div>
+            <button class="btn btn-primary" id="btn-login">Login</button>
+            <span class="toggle-link" onclick="toggleFlow('register')">Need an account? Register</span>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
